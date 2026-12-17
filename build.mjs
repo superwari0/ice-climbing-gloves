@@ -12,7 +12,19 @@ if (last) {
 }
 const html = readFileSync('index.html','utf8');
 if (!html.includes('</header>') || !html.includes('</html>')) throw Error('Missing page layout');
-const badge = '<a style="font:600 14px monospace;color:#06685f;white-space:nowrap" href="https://github.com/'+repo+'/releases/tag/'+version+'">'+version+'</a>';
+const badge = '<span class="version" aria-label="当前版本 '+version+'">'+version+'</span>';
+const headerStyles = `
+header {display:flex;align-items:center;gap:22px}
+header nav {margin-left:auto;gap:22px}
+header nav a:hover {color:#06685f}
+header .version {display:inline-flex;align-items:center;white-space:nowrap;font:600 13px/1.5 ui-monospace,monospace;color:#08665e;background:#dcece9;padding:3px 10px;border-radius:20px}
+@media(max-width:740px),(max-width:960px) and (pointer:coarse) and (orientation:landscape){
+  header {justify-content:space-between;gap:8px;height:auto;padding-block:16px}
+  header b {font-size:clamp(15px,4.6vw,19px)}
+  header nav {display:none}
+  header .version {margin-left:auto;padding:3px 8px}
+}
+`;
 const refresh = `<script>
 (() => {
   const current = '${version}';
@@ -37,7 +49,7 @@ const refresh = `<script>
 })();
 </script>`;
 mkdirSync('_site',{recursive:true});
-writeFileSync('_site/index.html', html.replace('</header>',badge+'</header>').replace('</html>',refresh+'</html>'));
+writeFileSync('_site/index.html', html.replace('</style>',headerStyles+'</style>').replace('</header>',badge+'</header>').replace('</html>',refresh+'</html>'));
 writeFileSync('_site/version.json',JSON.stringify({version,sha}));
 if (last?.tag_name !== version) {
   gh('release','create',version,'--target',sha,'--title',version,'--generate-notes');
